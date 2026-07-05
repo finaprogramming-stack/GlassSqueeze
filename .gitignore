@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+build/
+dist/
+*.spec
+
+.tools/
+.idea/
+.vscode/
+
+GlassSqueeze_out/
+*.log

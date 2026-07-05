@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GlassSqueeze</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="/eel.js"></script>
+  </head>
+  <body>
+    <div class="window-shell">
+      <header class="window-bar">
+        <div class="app-title">
+          <div class="cube-logo" aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+              <path d="M24 4 42 14v20L24 44 6 34V14L24 4Z" />
+              <path d="M24 4v20m18-10L24 24 6 14m18 10v20" />
+            </svg>
+          </div>
+          <strong>GlassSqueeze</strong>
+          <span>v1.0.0</span>
+        </div>
+        <div class="window-controls" aria-hidden="true">
+          <span>−</span>
+          <span>□</span>
+          <span>×</span>
+        </div>
+      </header>
+
+      <main class="app-grid">
+        <section class="left-column">
+          <section id="dropZone" class="glass-panel drop-panel">
+            <div class="drop-frame"></div>
+            <div class="drop-art" aria-hidden="true">
+              <div class="float-card card-a"></div>
+              <div class="float-card card-b"></div>
+              <div class="box-3d">
+                <div class="arrow">↓</div>
+              </div>
+            </div>
+            <h1>Брось картинки сюда</h1>
+            <p>Перетащи файлы или папки сюда для добавления в очередь</p>
+            <p>Поддерживаются: JPG, PNG, WebP, AVIF, BMP, TIFF</p>
+          </section>
+
+          <section class="glass-panel files-panel">
+            <div class="panel-title-row">
+              <h2>Папки и файлы (<span id="sourceCount">0</span>)</h2>
+              <div class="toolbar">
+                <button id="chooseFoldersBtn" class="tool-btn">
+                  <span class="ico folder"></span>
+                  Добавить папку
+                </button>
+                <button id="chooseFilesBtn" class="tool-btn">
+                  <span class="ico image"></span>
+                  Добавить файлы
+                </button>
+                <button id="clearBtn" class="tool-btn">
+                  <span class="ico trash"></span>
+                  Очистить
+                </button>
+              </div>
+            </div>
+            <div id="pathList" class="file-list empty-list">Добавь файлы или папки. Левых путей тут больше нет.</div>
+            <div class="files-total">Всего файлов: <b id="fileCount">0</b></div>
+          </section>
+
+          <section class="glass-panel log-panel">
+            <div class="panel-title-row">
+              <h2>Логи</h2>
+              <button id="clearLogBtn" class="tool-btn small"><span class="ico trash"></span> Очистить логи</button>
+            </div>
+            <pre id="logBox" class="log-box"><span class="log-muted">[--:--:--]</span> Готов к работе. Добавь изображения.</pre>
+            <div class="log-actions">
+              <label class="checkline">
+                <input id="autoscroll" type="checkbox" checked />
+                <span>Автопрокрутка</span>
+              </label>
+              <button id="openOutputBtn" class="tool-btn wide"><span class="ico folder"></span> Открыть папку вывода</button>
+              <button class="tool-btn wide"><span class="ico info"></span> Показать ошибки (0)</button>
+            </div>
+          </section>
+        </section>
+
+        <aside class="right-column">
+          <section class="glass-panel settings-panel">
+            <div class="panel-title-row">
+              <h2>Настройки конвертации</h2>
+              <button id="resetBtn" class="tool-btn small"><span class="ico reset"></span> Сбросить</button>
+            </div>
+
+            <div class="control-block">
+              <label class="control-label">Формат</label>
+              <div id="formatGrid" class="format-tabs">
+                <button class="format active" data-format="JPEG">JPEG</button>
+                <button class="format" data-format="PNG">PNG</button>
+                <button class="format" data-format="WEBP">WebP</button>
+                <button class="format" data-format="AVIF">AVIF</button>
+                <button class="format" data-format="TIFF">TIFF</button>
+                <button class="format" data-format="BMP">BMP</button>
+              </div>
+            </div>
+
+            <div class="control-block quality-block">
+              <div class="label-with-help">
+                <label class="control-label">Качество</label>
+                <span class="help-dot">?</span>
+              </div>
+              <div class="quality-row">
+                <input id="quality" type="range" min="1" max="100" value="85" />
+                <input id="qualityValue" class="quality-value" type="number" min="1" max="100" value="85" />
+                <span class="percent-box">%</span>
+              </div>
+              <div class="range-scale"><span>1</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+            </div>
+
+            <div class="control-block">
+              <div class="resize-head">
+                <label class="control-label">Resize</label>
+                <label class="switch">
+                  <input id="resizeEnabled" type="checkbox" checked />
+                  <span></span>
+                </label>
+              </div>
+              <div class="resize-row">
+                <select id="resizeMode">
+                  <option>По длинной стороне</option>
+                  <option>По ширине</option>
+                  <option>По высоте</option>
+                </select>
+                <input id="maxWidth" type="number" min="64" max="12000" value="1920" />
+                <span class="unit">px</span>
+              </div>
+              <div class="two-checks">
+                <label class="checkline"><input type="checkbox" checked /><span>Сохранять пропорции</span></label>
+                <label class="checkline muted"><input type="checkbox" /><span>Увеличивать, если меньше</span></label>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <label class="control-label">Папка сохранения</label>
+              <div class="output-row">
+                <input id="outputDir" type="text" readonly placeholder="Не выбрана: будет GlassSqueeze_out рядом с исходником" />
+                <button id="chooseOutputBtn" class="tool-btn">Обзор</button>
+              </div>
+              <p class="setting-hint">Если папка выбрана, новые изображения сохраняются туда. Оригиналы удаляются только при включенной галке ниже.</p>
+            </div>
+
+            <div class="control-block">
+              <label class="control-label">Дополнительно</label>
+              <div class="extra-grid">
+                <label class="option-line"><input type="checkbox" checked /><span><b>Удалять EXIF</b><small>срезает метаданные камеры</small></span></label>
+                <label class="option-line"><input type="checkbox" checked /><span><b>ICC профиль</b><small>сохраняет цветовой профиль</small></span></label>
+                <label class="option-line"><input type="checkbox" checked /><span><b>Оптимизация цвета</b><small>аккуратнее палитра и вес</small></span></label>
+                <label class="option-line"><input type="checkbox" /><span><b>Сильное сжатие</b><small>медленнее, но меньше файл</small></span></label>
+                <label class="option-line"><input type="checkbox" /><span><b>Progressive JPEG</b><small>быстрее виден в браузере</small></span></label>
+                <label class="option-line"><input type="checkbox" /><span><b>sRGB</b><small>универсальные цвета</small></span></label>
+                <label class="option-line"><input type="checkbox" /><span><b>Без увеличения</b><small>не трогает малые картинки</small></span></label>
+                <label class="option-line"><input type="checkbox" /><span><b>Имена файлов</b><small>сохраняет исходные названия</small></span></label>
+                <label class="option-line"><input type="checkbox" checked /><span><b>Папка вывода</b><small>выбранная или GlassSqueeze_out</small></span></label>
+                <label class="option-line danger"><input id="deleteOriginals" type="checkbox" /><span><b>Удалять исходники</b><small>только после успеха</small></span></label>
+              </div>
+            </div>
+          </section>
+
+          <section class="right-stats-row">
+            <section class="glass-panel progress-panel">
+              <h2>Прогресс</h2>
+              <div class="progress-content">
+                <div class="ring-wrap">
+                  <svg class="progress-ring" viewBox="0 0 120 120">
+                    <circle class="ring-bg" cx="60" cy="60" r="48"></circle>
+                    <circle id="ringValue" class="ring-value" cx="60" cy="60" r="48"></circle>
+                  </svg>
+                  <strong id="ringText">0%</strong>
+                </div>
+                <div class="progress-data">
+                  <p>Обработано: <b id="processedText">0 / 0</b></p>
+                  <p>Прошло времени: <span id="elapsedText">00:00:00</span></p>
+                  <p>Осталось: <span id="leftText">00:00:00</span></p>
+                  <p>Текущий файл: <b id="currentFile">—</b></p>
+                </div>
+              </div>
+            </section>
+
+            <section class="glass-panel stat-panel">
+              <h2>Статистика</h2>
+              <dl>
+                <div><dt>Исходный размер:</dt><dd id="sourceSize" class="orange">0 Б</dd></div>
+                <div><dt>Сжатый размер:</dt><dd id="compressedSize" class="blue">0 Б</dd></div>
+                <div><dt>Сэкономлено:</dt><dd id="savedStat" class="green">0 Б (0%)</dd></div>
+                <div><dt>Среднее сжатие:</dt><dd id="avgStat">0%</dd></div>
+                <div><dt>Скорость:</dt><dd id="speedStat">0 файлов/мин</dd></div>
+              </dl>
+            </section>
+          </section>
+
+          <section class="start-row">
+            <button id="startBtn" class="start-btn">
+              <span class="play-icon"></span>
+              <span>Старт</span>
+            </button>
+          </section>
+        </aside>
+      </main>
+
+      <footer class="status-bar">
+        <div class="ready-status"><span></span> Готово</div>
+        <div class="perf">
+          <div>CPU: <b id="cpuValue">0%</b> <svg viewBox="0 0 92 22"><path id="cpuSpark" d="M1 18 L91 18" /></svg></div>
+          <div>RAM: <b id="ramValue">0%</b> <svg viewBox="0 0 92 22"><path id="ramSpark" d="M1 18 L91 18" /></svg></div>
+          <div>Диск: <b id="diskValue">0%</b> <svg viewBox="0 0 92 22"><path id="diskSpark" d="M1 18 L91 18" /></svg></div>
+        </div>
+      </footer>
+    </div>
+
+    <script src="main.js"></script>
+  </body>
+</html>
